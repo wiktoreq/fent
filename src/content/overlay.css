@@ -73,6 +73,11 @@
   background-color: var(--fent-subtitle-background-color);
 }
 
+/* A line whose words all went into a translation that is shown on the lines around it. */
+.fent-line:empty {
+  display: none;
+}
+
 .fent-word {
   border-radius: var(--fent-word-border-radius);
   cursor: pointer;
@@ -81,7 +86,8 @@
     color var(--fent-word-transition-duration) var(--fent-word-transition-easing);
 }
 
-.fent-word:hover {
+.fent-word:hover,
+.fent-word.fent-word--hover {
   background-color: var(--fent-word-hover-background-color);
 }
 

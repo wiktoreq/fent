@@ -2,6 +2,7 @@
   const Fent = (globalThis.Fent ??= {});
 
   const WORD_CLASS = 'fent-word';
+  const HOVER_CLASS = 'fent-word--hover';
   const SELECTING_CLASS = 'fent-word--selecting';
   const LOADING_CLASS = 'fent-word--loading';
   const TRANSLATED_CLASS = 'fent-word--translated';
@@ -18,23 +19,25 @@
 
   /**
    * The subtitles Fent draws over the video. Every word can be clicked to
-   * translate it and clicked again to bring the original back; dragging
-   * across several words of a line translates them together as a phrase.
+   * translate it and clicked again to bring the original back. Dragging
+   * from one word to another, on the same line or not, translates all the
+   * words between them together as a phrase.
    */
   class Overlay {
     /** @param {{translate: (text: string) => Promise<string>}} options */
     constructor({ translate }) {
       this.translate = translate;
-      /** @type {InstanceType<typeof Fent.SubtitleLine>[]} */
-      this.lines = [];
+      this.subtitles = new Fent.Subtitles();
       /** Line → the element showing it. */
       this.lineElements = new Map();
-      /** Token or group → the node showing it. */
+      /** Token or span → the node showing it. */
       this.nodes = new WeakMap();
-      /** Clickable element → `{line, start, end, group}`: the tokens of the line it stands for. */
+      /** Clickable element → `{line, start, end, span}`: the tokens of the line it stands for. */
       this.targets = new WeakMap();
-      /** The selection being dragged: `{line, anchor, focus}` where anchor and focus are targets. */
+      /** The selection being dragged: `{anchor, focus}`, the targets it started on and reached. */
       this.drag = null;
+      /** The phrase under the pointer. */
+      this.hovered = null;
 
       this.root = createElement('div', 'fent-overlay');
       this.box = createElement('div', 'fent-subtitles');
@@ -44,6 +47,7 @@
       for (const type of PLAYER_GESTURES) this.box.addEventListener(type, (event) => event.stopPropagation());
       this.box.addEventListener('mousedown', (event) => this.onMouseDown(event));
       this.box.addEventListener('mouseover', (event) => this.onMouseOver(event));
+      this.box.addEventListener('mouseleave', () => this.setHovered(null));
       this.onMouseUp = this.onMouseUp.bind(this);
     }
 
@@ -54,20 +58,26 @@
 
     /** Shows `texts` as the current subtitle lines, top to bottom. */
     setLines(texts) {
-      const unchanged = texts.length === this.lines.length && texts.every((text, i) => text === this.lines[i].text);
+      const previous = this.subtitles.lines;
+      const unchanged = texts.length === previous.length && texts.every((text, i) => text === previous[i].text);
       if (unchanged) return;
 
-      const lines = Fent.reconcileLines(this.lines, texts);
-      for (const line of this.lines) {
-        if (lines.includes(line)) continue;
-        this.lineElements.delete(line);
-        if (this.drag?.line === line) this.endDrag();
+      this.subtitles.setLines(texts);
+      const { lines } = this.subtitles;
+      for (const line of previous) {
+        if (!lines.includes(line)) this.lineElements.delete(line);
       }
-      this.lines = lines;
+      if (this.drag && !lines.includes(this.drag.anchor.line)) this.endDrag();
+      if (this.drag && !lines.includes(this.drag.focus.line)) this.drag.focus = this.drag.anchor;
 
-      for (const line of lines) this.renderLine(line);
+      this.renderLines();
       this.box.replaceChildren(...lines.map((line) => this.lineElements.get(line)));
       this.box.hidden = lines.length === 0;
+    }
+
+    renderLines() {
+      for (const line of this.subtitles.lines) this.renderLine(line);
+      this.paintSelection();
     }
 
     renderLine(line) {
@@ -77,10 +87,8 @@
         element.dir = 'auto';
         this.lineElements.set(line, element);
       }
-      element.replaceChildren(
-        ...line.parts().map((part) => (part.group ? this.groupNode(line, part.group) : this.tokenNode(line, part.index))),
-      );
-      this.paintSelection(line);
+      const nodes = line.parts().map((part) => (part.span ? this.spanNode(part.span) : this.tokenNode(line, part.index)));
+      element.replaceChildren(...nodes.filter(Boolean));
     }
 
     tokenNode(line, index) {
@@ -90,7 +98,7 @@
         if (token.isWord) {
           node = createElement('span', WORD_CLASS);
           node.textContent = token.text;
-          this.targets.set(node, { line, start: index, end: index, group: null });
+          this.targets.set(node, { line, start: index, end: index, span: null });
         } else {
           node = document.createTextNode(token.text);
         }
@@ -99,33 +107,53 @@
       return node;
     }
 
-    groupNode(line, group) {
-      let node = this.nodes.get(group);
+    /** The node for one line's share of a phrase; null when the translation left nothing to show on this line. */
+    spanNode(span) {
+      let node = this.nodes.get(span);
       if (!node) {
         node = createElement('span', WORD_CLASS);
-        this.targets.set(node, { line, start: group.start, end: group.end, group });
-        this.nodes.set(group, node);
+        this.targets.set(node, { line: span.line, start: span.start, end: span.end, span });
+        this.nodes.set(span, node);
       }
-      const translated = group.translation !== null;
-      node.textContent = translated ? group.translation : group.original;
+      const translated = span.translation !== null;
+      node.textContent = translated ? span.translation : span.original;
       node.classList.toggle(LOADING_CLASS, !translated);
       node.classList.toggle(TRANSLATED_CLASS, translated);
-      return node;
+      return node.textContent ? node : null;
     }
 
-    paintSelection(line) {
-      const element = this.lineElements.get(line);
-      if (!element) return;
-      const range = this.drag?.line === line ? this.dragRange() : null;
-      for (const child of element.children) {
-        const target = this.targets.get(child);
-        child.classList.toggle(SELECTING_CLASS, range !== null && target.end >= range.start && target.start <= range.end);
+    paintSelection() {
+      const range = this.drag ? this.dragRange() : null;
+      for (const [line, element] of this.lineElements) {
+        for (const child of element.children) {
+          const target = this.targets.get(child);
+          const selected =
+            range !== null &&
+            this.subtitles.position(line, target.end) >= range.start &&
+            this.subtitles.position(line, target.start) <= range.end;
+          child.classList.toggle(SELECTING_CLASS, selected);
+        }
       }
     }
 
+    /** The reading-order positions of the first and last token between the two ends of the drag. */
     dragRange() {
       const { anchor, focus } = this.drag;
-      return { start: Math.min(anchor.start, focus.start), end: Math.max(anchor.end, focus.end) };
+      return {
+        start: Math.min(
+          this.subtitles.position(anchor.line, anchor.start),
+          this.subtitles.position(focus.line, focus.start),
+        ),
+        end: Math.max(this.subtitles.position(anchor.line, anchor.end), this.subtitles.position(focus.line, focus.end)),
+      };
+    }
+
+    /** Highlights every line's share of the phrase under the pointer, since a click restores all of it. */
+    setHovered(phrase) {
+      if (phrase === this.hovered) return;
+      for (const span of this.hovered?.spans ?? []) this.nodes.get(span)?.classList.remove(HOVER_CLASS);
+      for (const span of phrase?.spans ?? []) this.nodes.get(span)?.classList.add(HOVER_CLASS);
+      this.hovered = phrase;
     }
 
     targetAt(node) {
@@ -139,32 +167,34 @@
       if (!target) return;
       // Keeps the browser from starting a text selection or a native drag.
       event.preventDefault();
-      this.drag = { line: target.line, anchor: target, focus: target };
+      this.drag = { anchor: target, focus: target };
       // The button may be released anywhere, also outside the subtitles.
       window.addEventListener('mouseup', this.onMouseUp, true);
-      this.paintSelection(target.line);
+      this.paintSelection();
     }
 
     onMouseOver(event) {
-      if (!this.drag) return;
       const target = this.targetAt(event.target);
-      if (!target || target.line !== this.drag.line || target === this.drag.focus) return;
+      this.setHovered(target?.span?.phrase ?? null);
+      if (!this.drag || !target || target === this.drag.focus) return;
       this.drag.focus = target;
-      this.paintSelection(target.line);
+      this.paintSelection();
     }
 
     onMouseUp(event) {
       if (!this.drag) return;
-      const { line, anchor, focus } = this.drag;
-      const range = this.dragRange();
+      // The selection ends on the word the button was released on, or the last one the pointer crossed.
+      const { anchor } = this.drag;
+      const focus = this.targetAt(event.target) ?? this.drag.focus;
       this.endDrag();
       if (!this.box.contains(event.target)) this.swallowNextClick();
 
-      if (anchor === focus && anchor.group && line.hasGroup(anchor.group)) {
-        line.removeGroup(anchor.group);
-        this.renderLine(line);
+      const phrase = anchor.span?.phrase;
+      if (phrase && phrase === focus.span?.phrase && this.subtitles.has(phrase)) {
+        this.subtitles.remove(phrase);
+        this.renderLines();
       } else {
-        this.translateRange(line, range.start, range.end);
+        this.translateRange(anchor, focus);
       }
     }
 
@@ -180,58 +210,55 @@
 
     endDrag() {
       if (!this.drag) return;
-      const { line } = this.drag;
       this.drag = null;
       window.removeEventListener('mouseup', this.onMouseUp, true);
-      this.paintSelection(line);
+      this.paintSelection();
     }
 
-    async translateRange(line, start, end) {
-      const group = line.addGroup(start, end);
-      this.clearError(line, group);
-      this.renderLine(line);
+    async translateRange(from, to) {
+      const phrase = this.subtitles.select(from, to);
+      const tokens = phrase.spans.flatMap((span) => span.line.tokens.slice(span.start, span.end + 1));
+      this.clearError(tokens);
+      this.renderLines();
 
       let translation = null;
       let failure = null;
       try {
-        translation = await this.translate(group.original);
+        translation = await this.translate(phrase.original);
       } catch (error) {
         failure = error;
       }
-      // The user clicked the words again, or the line left the screen, before the answer arrived.
-      if (!this.lines.includes(line) || !line.hasGroup(group)) return;
+      // The user clicked the words again, or they left the screen, before the answer arrived.
+      if (!this.subtitles.has(phrase)) return;
 
       if (failure) {
-        line.removeGroup(group);
-        this.renderLine(line);
-        this.flashError(line, group, failure.message);
+        this.subtitles.remove(phrase);
+        this.renderLines();
+        this.flashError(tokens, failure.message);
       } else {
-        group.translation = translation;
-        this.renderLine(line);
+        this.subtitles.setTranslation(phrase, translation);
+        this.renderLines();
       }
     }
 
     /** Briefly highlights the words of a failed translation; the reason shows as their tooltip. */
-    flashError(line, group, message) {
-      for (const node of this.wordNodes(line, group)) {
+    flashError(tokens, message) {
+      for (const node of this.wordNodes(tokens)) {
         node.title = message;
         node.classList.add(ERROR_CLASS);
         node.addEventListener('animationend', () => node.classList.remove(ERROR_CLASS), { once: true });
       }
     }
 
-    clearError(line, group) {
-      for (const node of this.wordNodes(line, group)) {
+    clearError(tokens) {
+      for (const node of this.wordNodes(tokens)) {
         node.removeAttribute('title');
         node.classList.remove(ERROR_CLASS);
       }
     }
 
-    wordNodes(line, group) {
-      return line.tokens
-        .slice(group.start, group.end + 1)
-        .map((token) => this.nodes.get(token))
-        .filter((node) => node instanceof Element);
+    wordNodes(tokens) {
+      return tokens.map((token) => this.nodes.get(token)).filter((node) => node instanceof Element);
     }
   }
 

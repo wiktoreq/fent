@@ -42,4 +42,11 @@
   --fent-options-border-width: 1px;
   --fent-options-focus-ring-width: 3px;
   --fent-options-list-indent: 20px;
+
+  /* Popup of the toolbar icon; everything else it takes from the options page */
+  --fent-popup-width: 280px;
+  --fent-popup-padding: 16px;
+  --fent-popup-gap: 12px;
+  --fent-popup-header-gap: 8px;
+  --fent-popup-logo-size: 24px;
 }

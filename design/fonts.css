@@ -34,4 +34,7 @@
   --fent-options-label-font-weight: 600;
   --fent-options-optional-font-weight: 400;
   --fent-options-hint-font-size: 13px;
+
+  /* Popup of the toolbar icon */
+  --fent-popup-title-font-size: 17px;
 }

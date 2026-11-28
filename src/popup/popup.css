@@ -1,0 +1,43 @@
+/*
+ * Structure of the popup. Its form controls are those of the options page (options.css).
+ * Every colour, size, font and timing comes from the files in /design.
+ */
+
+.popup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fent-popup-gap);
+  width: var(--fent-popup-width);
+  padding: var(--fent-popup-padding);
+  background-color: var(--fent-options-surface-color);
+}
+
+.popup__header {
+  display: flex;
+  align-items: center;
+  gap: var(--fent-popup-header-gap);
+}
+
+.popup__logo {
+  width: var(--fent-popup-logo-size);
+  height: var(--fent-popup-logo-size);
+}
+
+.popup__title {
+  margin: 0;
+  font-size: var(--fent-popup-title-font-size);
+  font-weight: var(--fent-options-title-font-weight);
+  line-height: var(--fent-options-title-line-height);
+}
+
+.popup__footer {
+  display: flex;
+  align-items: baseline;
+  gap: var(--fent-popup-gap);
+  font-size: var(--fent-options-hint-font-size);
+}
+
+.popup__options-link {
+  flex: none;
+  margin-inline-start: auto;
+}

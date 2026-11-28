@@ -20,5 +20,3 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     );
   return true;
 });
-
-chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());

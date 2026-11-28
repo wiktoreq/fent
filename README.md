@@ -35,11 +35,11 @@ A word that could not be translated flashes red; hover it to read why.
 
 ## Options
 
-Click the Fent toolbar icon, or open the extension's **Options** from `chrome://extensions`.
+Click the Fent toolbar icon to choose the language to translate into in a small popup. Everything else is on the options page: follow **All options** in the popup, or open the extension's **Options** from `chrome://extensions`.
 
 | Option | Meaning |
 | --- | --- |
-| Translate words into | The language translations are shown in. Defaults to your browser's language. Changes apply immediately, without reloading YouTube. |
+| Translate words into | The language translations are shown in. Defaults to your browser's language. Changes apply immediately, without reloading YouTube. In the popup and on the options page. |
 | Google Cloud Translation API key | Optional. Without a key Fent uses Google Translate's public web endpoint, which needs no setup but may refuse requests if you make very many. With a [Cloud Translation API key](https://cloud.google.com/translate/docs/setup) Fent uses the official Cloud Translation API and your own quota. The key is stored on your computer only. |
 
 ## Changing the look
@@ -48,9 +48,9 @@ Every design value lives in the `design/` folder as a CSS custom property. Edit 
 
 | File | Contains |
 | --- | --- |
-| `design/colors.css` | Subtitle text and background colours, hover, translated-word and error colours, options page palette (light and dark) |
+| `design/colors.css` | Subtitle text and background colours, hover, translated-word and error colours, options page and popup palette (light and dark) |
 | `design/fonts.css` | Font families, weights, line heights, subtitle font size and its limits |
-| `design/sizes.css` | Subtitle width and position, spacing, corner radii, underline shape, options page dimensions |
+| `design/sizes.css` | Subtitle width and position, spacing, corner radii, underline shape, options page and popup dimensions |
 | `design/motion.css` | Transition and animation durations and easings |
 
 For example, to make translated words green and the subtitles larger:
@@ -64,7 +64,7 @@ For example, to make translated words green and the subtitles larger:
 --fent-subtitle-font-size-max: 64px;
 ```
 
-The files `src/content/overlay.css` and `src/options/options.css` only describe structure and refer to these values, so they normally need no changes.
+The files `src/content/overlay.css`, `src/options/options.css` and `src/popup/popup.css` only describe structure and refer to these values, so they normally need no changes.
 
 ## How it works
 
@@ -82,7 +82,8 @@ src/
   background/      service worker, Google Translate requests
   content/         caption reading, subtitle overlay, language detection
   options/         options page
-  shared/          language list, settings storage
+  popup/           popup of the toolbar icon
+  shared/          language list, settings storage, settings form of the options page and the popup
 tests/             unit tests
 ```
 

@@ -2,17 +2,20 @@
   const Fent = (globalThis.Fent ??= {});
 
   /**
-   * One line of subtitles: its tokens plus the "groups" of consecutive tokens
-   * the user has asked to translate. Holds no DOM; the overlay renders it.
+   * One line of subtitles: its tokens plus the "spans" of consecutive tokens
+   * that belong to a phrase the user asked to translate. Holds no DOM; the
+   * overlay renders it.
    *
-   * A group is `{start, end, original, translation}` where `start` and `end`
-   * are token indexes (inclusive) and `translation` is null while loading.
+   * A span is `{phrase, line, start, end, original, translation}` where
+   * `start` and `end` are token indexes (inclusive) and `translation` is
+   * this line's share of the phrase's translation, null while loading.
+   * `Fent.Subtitles` creates and removes spans.
    */
   class SubtitleLine {
     constructor(text) {
       this.text = '';
       this.tokens = [];
-      this.groups = [];
+      this.spans = [];
       this.update(text);
     }
 
@@ -21,9 +24,12 @@
       return text.startsWith(this.text);
     }
 
-    /** Replaces the text, keeping the leading tokens (and their translations) that did not change. */
+    /**
+     * Replaces the text, keeping the leading tokens (and the spans over
+     * them) that did not change. Returns the spans whose words changed.
+     */
     update(text) {
-      if (text === this.text) return;
+      if (text === this.text) return [];
       const tokens = Fent.tokenize(text);
       let kept = 0;
       while (
@@ -37,43 +43,28 @@
       }
       this.text = text;
       this.tokens = tokens;
-      this.groups = this.groups.filter((group) => group.end < kept);
+
+      const changed = this.spans.filter((span) => span.end >= kept);
+      this.spans = this.spans.filter((span) => span.end < kept);
+      return changed;
     }
 
-    /** Starts translating tokens `start..end`, swallowing any group they overlap. */
-    addGroup(start, end) {
-      for (const other of this.groups) {
-        if (other.end < start || other.start > end) continue;
-        start = Math.min(start, other.start);
-        end = Math.max(end, other.end);
-      }
-      this.groups = this.groups.filter((other) => other.end < start || other.start > end);
-
-      const original = this.tokens
+    /** The text of tokens `start..end`. */
+    textOf(start, end) {
+      return this.tokens
         .slice(start, end + 1)
         .map((token) => token.text)
         .join('');
-      const group = { start, end, original, translation: null };
-      this.groups.push(group);
-      return group;
     }
 
-    removeGroup(group) {
-      this.groups = this.groups.filter((other) => other !== group);
-    }
-
-    hasGroup(group) {
-      return this.groups.includes(group);
-    }
-
-    /** What to display, in order: `{index}` for a plain token, `{group}` for a translated run of tokens. */
+    /** What to display, in order: `{index}` for a plain token, `{span}` for a translated run of tokens. */
     parts() {
       const parts = [];
       for (let index = 0; index < this.tokens.length; index++) {
-        const group = this.groups.find((candidate) => candidate.start === index);
-        if (group) {
-          parts.push({ group });
-          index = group.end;
+        const span = this.spans.find((candidate) => candidate.start === index);
+        if (span) {
+          parts.push({ span });
+          index = span.end;
         } else {
           parts.push({ index });
         }
@@ -81,26 +72,6 @@
       return parts;
     }
   }
-
-  /**
-   * Turns the previous lines into the lines for `texts`, reusing a line (and
-   * with it the user's translations) when its text is unchanged or has grown.
-   */
-  Fent.reconcileLines = (previousLines, texts) => {
-    const pool = [...previousLines];
-    const take = (matches) => {
-      const index = pool.findIndex(matches);
-      return index === -1 ? null : pool.splice(index, 1)[0];
-    };
-
-    const unchanged = texts.map((text) => take((candidate) => candidate.text === text));
-    return texts.map((text, i) => {
-      const line = unchanged[i] ?? take((candidate) => candidate.canBecome(text));
-      if (!line) return new SubtitleLine(text);
-      line.update(text);
-      return line;
-    });
-  };
 
   Fent.SubtitleLine = SubtitleLine;
 })();

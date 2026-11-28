@@ -205,6 +205,80 @@ test('a phrase still being translated is given up when one of its lines leaves t
   assert.deepEqual(display(subtitles), ['de la cuisine', 'française']);
 });
 
+test('the words picked next to each other are selected as the subtitles spell them', () => {
+  const subtitles = subtitlesOf('I was heading out, you know');
+  assert.equal(subtitles.selectedText(), null);
+
+  select(subtitles, 'was');
+  assert.equal(subtitles.selectedText(), 'was');
+
+  // Translating changes what is shown, not what is selected.
+  subtitles.setTranslation(select(subtitles, 'heading'), 'me dirigeais');
+  assert.equal(subtitles.selectedText(), 'was heading');
+
+  select(subtitles, 'you');
+  assert.equal(subtitles.selectedText(), null);
+
+  // "out" closes the gap; the comma inside the run is kept, the one after "know" is not part of it.
+  select(subtitles, 'out');
+  assert.equal(subtitles.selectedText(), 'was heading out, you');
+});
+
+test('nothing is selected when another word is between the picked words', () => {
+  const subtitles = subtitlesOf('I was heading out');
+  const was = select(subtitles, 'was');
+  const out = select(subtitles, 'out');
+  assert.equal(subtitles.selectedText(), null);
+
+  subtitles.remove(was);
+  assert.equal(subtitles.selectedText(), 'out');
+  subtitles.remove(out);
+  assert.equal(subtitles.selectedText(), null);
+});
+
+test('the text between selected words keeps its spacing and punctuation', () => {
+  const subtitles = subtitlesOf('« Qu’est-ce que c’est ? » dit-il… non');
+  select(subtitles, 'Qu’est-ce', 'dit-il');
+  assert.equal(subtitles.selectedText(), 'Qu’est-ce que c’est ? » dit-il');
+});
+
+test('selected words on neighbouring lines are joined by a space', () => {
+  const subtitles = subtitlesOf('Oui, bien sûr,', '« mais non ».');
+  select(subtitles, 'sûr');
+  select(subtitles, 'mais');
+  assert.equal(subtitles.phrases.size, 1);
+  assert.equal(subtitles.selectedText(), 'sûr, « mais');
+
+  const apart = subtitlesOf('on va parler', 'de la cuisine');
+  select(apart, 'va');
+  select(apart, 'de');
+  assert.equal(apart.selectedText(), null);
+});
+
+test('the selection is what is left on screen of the picked words', () => {
+  const subtitles = subtitlesOf('Oui, bien sûr,', '« mais non ».', 'Alors');
+  subtitles.setTranslation(select(subtitles, 'sûr', 'mais'), 'sure, but');
+  subtitles.setTranslation(select(subtitles, 'Alors'), 'So');
+  assert.equal(subtitles.selectedText(), null);
+
+  // The line between the two phrases leaves: no word separates them any more.
+  subtitles.setLines(['Oui, bien sûr,', 'Alors']);
+  assert.equal(subtitles.phrases.size, 2);
+  assert.equal(subtitles.selectedText(), 'sûr, Alors');
+
+  subtitles.setLines(['Alors', 'on y va']);
+  assert.equal(subtitles.selectedText(), 'Alors');
+});
+
+test('punctuation around what is left of a phrase is not selected', () => {
+  const subtitles = subtitlesOf('Oui, bien sûr,', '« mais non ».');
+  subtitles.setTranslation(select(subtitles, 'sûr', 'mais'), 'sure, but');
+
+  subtitles.setLines(['« mais non ».', 'Alors']);
+  assert.deepEqual(display(subtitles), ['[but] non ».', 'Alors']);
+  assert.equal(subtitles.selectedText(), 'mais');
+});
+
 test('splitTranslation divides a translation over lines in proportion to the original', () => {
   assert.deepEqual(splitTranslation('kitchen', [7]), ['kitchen']);
   assert.deepEqual(splitTranslation("we're going to talk about French cuisine", [12, 23]), [

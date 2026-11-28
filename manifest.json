@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Fent",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Learn a language from YouTube: click the words in the subtitles to translate them, click again to bring them back.",
   "minimum_chrome_version": "105",
   "icons": {
@@ -17,7 +17,8 @@
     "type": "module"
   },
   "action": {
-    "default_title": "Fent options"
+    "default_title": "Fent options",
+    "default_popup": "src/popup/popup.html"
   },
   "options_ui": {
     "page": "src/options/options.html",

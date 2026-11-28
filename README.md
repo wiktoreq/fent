@@ -10,6 +10,7 @@ Fent shows YouTube's subtitles as clickable text. Click a word to see it transla
 - **Click a word** to translate it. **Click it again** to get the original back.
 - **Drag from one word to another** to translate everything between them together as a phrase, also when the two words are on different lines. Click the phrase to get the original back.
 - A word you pick **right next to a translation** joins it: the words are translated again together, so you can build up a phrase one click at a time.
+- **Press Ctrl+C** (Cmd+C on a Mac) to copy the words you translated, in the original language and spelled as in the subtitles, as long as they follow one another.
 - The language of the subtitles is recognised automatically; you only choose the language to translate **into**.
 - Translations come from Google Translate.
 
@@ -28,6 +29,9 @@ Fent is a Chrome extension (Manifest V3) for Chrome, Edge, Brave and other Chrom
 1. Open a video on `youtube.com` and turn subtitles on with the **CC** button. If the video has no French track, pick one in the player's settings: **Subtitles/CC → Auto-translate → French**.
 2. Click a word in the subtitles, or press on one word and release on another to translate everything between them.
 3. Click the translation to see the original again.
+4. Press **Ctrl+C** (**Cmd+C** on a Mac) to copy the original words of your translation, for example to look them up in a dictionary.
+
+The translated words are what Ctrl+C copies, so they have to be one run of words: with an untranslated word between two translations nothing is copied. A run that goes on to the next line is copied with a space between the lines. Text you selected on the page yourself, and text fields you are typing in, are copied as usual.
 
 Pausing the video (space bar) makes words easier to click. Clicking the subtitles never pauses or resumes the video.
 
@@ -71,6 +75,7 @@ The files `src/content/overlay.css`, `src/options/options.css` and `src/popup/po
 - A content script watches the captions YouTube renders inside the player and mirrors them into Fent's own subtitle box, hiding YouTube's. Reading the rendered captions means every kind of track works and stays in sync with playback, with no subtitle downloads.
 - The subtitle language is taken from the caption track YouTube reports. If YouTube does not report one, the language is detected from the last few subtitle lines; as a last resort Google Translate detects it.
 - Translation requests are made by the background service worker and cached per page.
+- Copying answers the browser's `copy` event, which Ctrl+C, Cmd+C and the browser's Edit menu all fire. Fent needs no permission to read or write the clipboard.
 
 Fent is written in plain JavaScript and CSS without a build step or dependencies: browsers run extension scripts natively, the work is a few DOM updates per caption change, and the time to a translation is the network request to Google.
 

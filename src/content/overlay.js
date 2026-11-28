@@ -11,6 +11,9 @@
   /** Mouse events YouTube's player would otherwise treat as play/pause, fullscreen or seek gestures. */
   const PLAYER_GESTURES = ['click', 'dblclick', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart', 'touchend'];
 
+  /** Elements the keyboard types into; a copy made while one has the focus is about its own text. */
+  const TEXT_FIELD = 'input, textarea';
+
   const createElement = (tag, className) => {
     const element = document.createElement(tag);
     element.className = className;
@@ -21,7 +24,8 @@
    * The subtitles Fent draws over the video. Every word can be clicked to
    * translate it and clicked again to bring the original back. Dragging
    * from one word to another, on the same line or not, translates all the
-   * words between them together as a phrase.
+   * words between them together as a phrase. The translated words count as
+   * selected: copying (Ctrl+C) copies their original text.
    */
   class Overlay {
     /** @param {{translate: (text: string) => Promise<string>}} options */
@@ -49,10 +53,13 @@
       this.box.addEventListener('mouseover', (event) => this.onMouseOver(event));
       this.box.addEventListener('mouseleave', () => this.setHovered(null));
       this.onMouseUp = this.onMouseUp.bind(this);
+      this.onCopy = this.onCopy.bind(this);
+      document.addEventListener('copy', this.onCopy);
     }
 
     destroy() {
       this.endDrag();
+      document.removeEventListener('copy', this.onCopy);
       this.root.remove();
     }
 
@@ -213,6 +220,29 @@
       this.drag = null;
       window.removeEventListener('mouseup', this.onMouseUp, true);
       this.paintSelection();
+    }
+
+    /**
+     * Puts the original text of the translated words on the clipboard when
+     * they form one run. Otherwise, and whenever the page has something of
+     * its own to copy, the browser copies as usual.
+     */
+    onCopy(event) {
+      if (event.defaultPrevented || this.pageHasSomethingToCopy()) return;
+      // Translations of a player that is not displayed cannot be seen, so they are not what the user means.
+      if (this.box.getClientRects().length === 0) return;
+      const text = this.subtitles.selectedText();
+      if (text === null) return;
+      event.clipboardData.setData('text/plain', text);
+      event.preventDefault();
+    }
+
+    /** Whether text is selected on the page or the keyboard is in a text field. */
+    pageHasSomethingToCopy() {
+      if (!document.getSelection().isCollapsed) return true;
+      let focused = document.activeElement;
+      while (focused?.shadowRoot?.activeElement) focused = focused.shadowRoot.activeElement;
+      return Boolean(focused?.matches(TEXT_FIELD) || focused?.isContentEditable);
     }
 
     async translateRange(from, to) {

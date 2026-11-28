@@ -148,6 +148,39 @@
       return this.phrases.has(phrase);
     }
 
+    /**
+     * The original text from the first to the last word in a phrase, as the
+     * subtitles spell it, with a space where it goes on to the next line.
+     * Null when no word is in a phrase, or when a word that is in none
+     * comes between them: the words of the phrases are then not one run.
+     */
+    selectedText() {
+      const tokens = this.lines.flatMap((line) =>
+        line.tokens.map((token, index) => ({
+          line,
+          token,
+          selected: line.spans.some((span) => span.start <= index && index <= span.end),
+        })),
+      );
+      const isSelectedWord = ({ token, selected }) => token.isWord && selected;
+      const first = tokens.findIndex(isSelectedWord);
+      const last = tokens.findLastIndex(isSelectedWord);
+      if (first === -1) return null;
+
+      const run = tokens.slice(first, last + 1);
+      if (run.some(({ token, selected }) => token.isWord && !selected)) return null;
+      return this.lines
+        .map((line) =>
+          run
+            .filter((entry) => entry.line === line)
+            .map(({ token }) => token.text)
+            .join('')
+            .trim(),
+        )
+        .filter(Boolean)
+        .join(' ');
+    }
+
     /** Shows `translation` in place of the words of `phrase`, divided over the lines the phrase runs over. */
     setTranslation(phrase, translation) {
       phrase.translation = translation;

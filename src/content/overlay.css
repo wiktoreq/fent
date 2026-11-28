@@ -1,0 +1,127 @@
+/*
+ * Structure of the subtitles Fent draws over the video.
+ * Every colour, size, font and timing comes from the files in /design.
+ */
+
+/*
+ * YouTube keeps rendering its own captions (Fent reads them); they are only
+ * made invisible, and only while a Fent overlay is present in the player.
+ */
+#movie_player:has(> .fent-overlay) .ytp-caption-window-container {
+  opacity: 0 !important;
+}
+
+#movie_player:has(> .fent-overlay) .caption-window {
+  pointer-events: none !important;
+}
+
+.fent-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: var(--fent-overlay-z-index);
+  overflow: hidden;
+  pointer-events: none;
+  /* Lets the subtitle font size follow the player height (cqh units). */
+  container-type: size;
+}
+
+/* YouTube hides its captions while the fullscreen "more videos" grid is open. */
+.ytp-fullscreen-grid-active > .fent-overlay,
+.ytp-grid-scrolling > .fent-overlay {
+  display: none;
+}
+
+.fent-subtitles {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(
+    var(--fent-controls-height, var(--fent-subtitle-controls-height-fallback)) + var(--fent-subtitle-gap-above-controls)
+  );
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--fent-line-gap);
+  width: fit-content;
+  max-width: var(--fent-subtitle-max-width);
+  margin-inline: auto;
+  pointer-events: auto;
+  user-select: none;
+  cursor: default;
+  direction: ltr;
+  text-align: center;
+  color: var(--fent-subtitle-text-color);
+  font-family: var(--fent-subtitle-font-family);
+  font-size: clamp(
+    var(--fent-subtitle-font-size-min),
+    var(--fent-subtitle-font-size-fluid),
+    var(--fent-subtitle-font-size-max)
+  );
+  font-weight: var(--fent-subtitle-font-weight);
+  line-height: var(--fent-subtitle-line-height);
+  letter-spacing: var(--fent-subtitle-letter-spacing);
+  text-shadow: 0 var(--fent-subtitle-text-shadow-offset) var(--fent-subtitle-text-shadow-blur)
+    var(--fent-subtitle-text-shadow-color);
+}
+
+.fent-subtitles[hidden] {
+  display: none;
+}
+
+.fent-line {
+  padding: var(--fent-line-padding-block) var(--fent-line-padding-inline);
+  border-radius: var(--fent-line-border-radius);
+  background-color: var(--fent-subtitle-background-color);
+}
+
+.fent-word {
+  border-radius: var(--fent-word-border-radius);
+  cursor: pointer;
+  transition:
+    background-color var(--fent-word-transition-duration) var(--fent-word-transition-easing),
+    color var(--fent-word-transition-duration) var(--fent-word-transition-easing);
+}
+
+.fent-word:hover {
+  background-color: var(--fent-word-hover-background-color);
+}
+
+.fent-word--translated {
+  color: var(--fent-word-translated-text-color);
+  background-color: var(--fent-word-translated-background-color);
+  font-style: var(--fent-word-translated-font-style);
+  font-weight: var(--fent-word-translated-font-weight);
+  text-decoration: underline var(--fent-word-translated-underline-style) var(--fent-word-translated-underline-color);
+  text-decoration-thickness: var(--fent-word-translated-underline-thickness);
+  text-underline-offset: var(--fent-word-translated-underline-offset);
+}
+
+.fent-word--loading {
+  animation: fent-loading-pulse var(--fent-word-loading-pulse-duration) var(--fent-word-loading-pulse-easing) infinite
+    alternate;
+}
+
+.fent-word--error {
+  animation: fent-error-flash var(--fent-word-error-flash-duration) var(--fent-word-error-flash-easing);
+}
+
+/* After the states above so a drag across translated words still shows as a selection. */
+.fent-word--selecting,
+.fent-word--selecting:hover {
+  background-color: var(--fent-word-selecting-background-color);
+}
+
+@keyframes fent-loading-pulse {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: var(--fent-word-loading-opacity);
+  }
+}
+
+@keyframes fent-error-flash {
+  from {
+    color: var(--fent-word-error-text-color);
+    background-color: var(--fent-word-error-background-color);
+  }
+}

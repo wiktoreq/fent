@@ -1,0 +1,45 @@
+/*
+ * Fent design values: lengths, spacing, radii and stacking order.
+ */
+
+:root {
+  /* Where the subtitles sit inside the player */
+  --fent-subtitle-max-width: 90%;
+  --fent-subtitle-gap-above-controls: 12px;
+  /* Used until the height of YouTube's control bar has been measured. */
+  --fent-subtitle-controls-height-fallback: 60px;
+  /* Same layer as YouTube's own captions: above the video, below the controls. */
+  --fent-overlay-z-index: 41;
+
+  /* Subtitle lines */
+  --fent-line-gap: 2px;
+  --fent-line-padding-block: 0.12em;
+  --fent-line-padding-inline: 0.45em;
+  --fent-line-border-radius: 0.25em;
+  --fent-subtitle-text-shadow-offset: 1px;
+  --fent-subtitle-text-shadow-blur: 2px;
+
+  /* Words */
+  --fent-word-border-radius: 0.2em;
+  --fent-word-translated-underline-style: dotted;
+  --fent-word-translated-underline-thickness: 0.08em;
+  --fent-word-translated-underline-offset: 0.18em;
+
+  /* Options page */
+  --fent-options-page-max-width: 640px;
+  --fent-options-page-padding: 32px 20px 48px;
+  --fent-options-section-gap: 20px;
+  --fent-options-card-padding: 24px;
+  --fent-options-card-border-radius: 14px;
+  --fent-options-card-shadow-offset: 2px;
+  --fent-options-card-shadow-blur: 12px;
+  --fent-options-field-gap: 8px;
+  --fent-options-header-gap: 14px;
+  --fent-options-logo-size: 48px;
+  --fent-options-input-height: 42px;
+  --fent-options-input-padding-inline: 12px;
+  --fent-options-input-border-radius: 9px;
+  --fent-options-border-width: 1px;
+  --fent-options-focus-ring-width: 3px;
+  --fent-options-list-indent: 20px;
+}

@@ -1,0 +1,50 @@
+{
+  "manifest_version": 3,
+  "name": "Fent",
+  "version": "1.0.0",
+  "description": "Learn a language from YouTube: click the words in the subtitles to translate them, click again to bring them back.",
+  "minimum_chrome_version": "105",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": ["storage"],
+  "host_permissions": ["https://translate.googleapis.com/*", "https://translation.googleapis.com/*"],
+  "background": {
+    "service_worker": "src/background/service-worker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Fent options"
+  },
+  "options_ui": {
+    "page": "src/options/options.html",
+    "open_in_tab": true
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "css": [
+        "design/colors.css",
+        "design/fonts.css",
+        "design/sizes.css",
+        "design/motion.css",
+        "src/content/overlay.css"
+      ],
+      "js": [
+        "src/shared/languages.js",
+        "src/shared/settings.js",
+        "src/content/tokenizer.js",
+        "src/content/subtitle-line.js",
+        "src/content/caption-reader.js",
+        "src/content/language-detector.js",
+        "src/content/translation-client.js",
+        "src/content/overlay.js",
+        "src/content/main.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

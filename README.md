@@ -8,7 +8,8 @@ Fent shows YouTube's subtitles as clickable text. Click a word to see it transla
 
 - Works with whatever subtitles YouTube is showing: uploaded tracks, auto-generated ones and auto-translated ones.
 - **Click a word** to translate it. **Click it again** to get the original back.
-- **Drag across several words** of a line to translate them together as a phrase. Click the phrase to get the original back.
+- **Drag from one word to another** to translate everything between them together as a phrase, also when the two words are on different lines. Click the phrase to get the original back.
+- A word you pick **right next to a translation** joins it: the words are translated again together, so you can build up a phrase one click at a time.
 - The language of the subtitles is recognised automatically; you only choose the language to translate **into**.
 - Translations come from Google Translate.
 
@@ -25,7 +26,7 @@ Fent is a Chrome extension (Manifest V3) for Chrome, Edge, Brave and other Chrom
 ## Use
 
 1. Open a video on `youtube.com` and turn subtitles on with the **CC** button. If the video has no French track, pick one in the player's settings: **Subtitles/CC → Auto-translate → French**.
-2. Click a word in the subtitles, or drag across several words.
+2. Click a word in the subtitles, or press on one word and release on another to translate everything between them.
 3. Click the translation to see the original again.
 
 Pausing the video (space bar) makes words easier to click. Clicking the subtitles never pauses or resumes the video.
@@ -97,4 +98,3 @@ runs the unit tests with Node's built-in test runner (Node 22 or newer; nothing 
 
 - Chromium browsers only.
 - Works in the main player on `www.youtube.com`; not in Shorts, embedded players on other sites or YouTube Music.
-- A phrase selected by dragging must be within one subtitle line.

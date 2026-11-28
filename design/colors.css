@@ -1,0 +1,58 @@
+/*
+ * Fent design values: colours and opacities.
+ * Edit a value here and reload the extension to restyle it.
+ */
+
+:root {
+  /* Subtitles shown over the video */
+  --fent-subtitle-text-color: #ffffff;
+  --fent-subtitle-background-color: rgba(8, 8, 8, 0.75);
+  --fent-subtitle-text-shadow-color: rgba(0, 0, 0, 0.6);
+
+  /* A word under the mouse pointer */
+  --fent-word-hover-background-color: rgba(255, 255, 255, 0.22);
+
+  /* Words being selected by dragging across them */
+  --fent-word-selecting-background-color: rgba(79, 140, 255, 0.6);
+
+  /* Words waiting for their translation */
+  --fent-word-loading-opacity: 0.55;
+
+  /* Translated words */
+  --fent-word-translated-text-color: #ffd54a;
+  --fent-word-translated-background-color: rgba(255, 213, 74, 0.14);
+  --fent-word-translated-underline-color: rgba(255, 213, 74, 0.7);
+
+  /* Words whose translation failed */
+  --fent-word-error-text-color: #ff8a80;
+  --fent-word-error-background-color: rgba(255, 82, 82, 0.3);
+
+  /* Options page */
+  --fent-options-page-background-color: #f4f5f8;
+  --fent-options-surface-color: #ffffff;
+  --fent-options-text-color: #1b1f24;
+  --fent-options-muted-text-color: #5b6470;
+  --fent-options-border-color: #dde1e7;
+  --fent-options-input-background-color: #ffffff;
+  --fent-options-accent-color: #4f46e5;
+  --fent-options-focus-ring-color: rgba(79, 70, 229, 0.35);
+  --fent-options-success-color: #1a7f4b;
+  --fent-options-error-color: #c62828;
+  --fent-options-shadow-color: rgba(15, 23, 42, 0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fent-options-page-background-color: #111318;
+    --fent-options-surface-color: #1a1d24;
+    --fent-options-text-color: #e8eaed;
+    --fent-options-muted-text-color: #9aa3ae;
+    --fent-options-border-color: #2c313a;
+    --fent-options-input-background-color: #111318;
+    --fent-options-accent-color: #818cf8;
+    --fent-options-focus-ring-color: rgba(129, 140, 248, 0.4);
+    --fent-options-success-color: #5fd397;
+    --fent-options-error-color: #ff8a80;
+    --fent-options-shadow-color: rgba(0, 0, 0, 0.4);
+  }
+}

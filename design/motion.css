@@ -1,0 +1,21 @@
+/*
+ * Fent design values: animation and transition timings.
+ */
+
+:root {
+  --fent-word-transition-duration: 120ms;
+  --fent-word-transition-easing: ease-out;
+
+  /* Pulse of a word while its translation is being fetched */
+  --fent-word-loading-pulse-duration: 900ms;
+  --fent-word-loading-pulse-easing: ease-in-out;
+
+  /* How long a word stays highlighted after its translation failed */
+  --fent-word-error-flash-duration: 1600ms;
+  --fent-word-error-flash-easing: ease-out;
+
+  /* Options page */
+  --fent-options-transition-duration: 150ms;
+  /* How long "Saved" stays on screen, fading in and out included */
+  --fent-options-status-visible-duration: 2500ms;
+}

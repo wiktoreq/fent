@@ -1,0 +1,144 @@
+/*
+ * Structure of the options page.
+ * Every colour, size, font and timing comes from the files in /design.
+ */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--fent-options-page-background-color);
+  color: var(--fent-options-text-color);
+  font-family: var(--fent-options-font-family);
+  font-size: var(--fent-options-font-size);
+  line-height: var(--fent-options-line-height);
+}
+
+a {
+  color: var(--fent-options-accent-color);
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fent-options-section-gap);
+  max-width: var(--fent-options-page-max-width);
+  margin: 0 auto;
+  padding: var(--fent-options-page-padding);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--fent-options-header-gap);
+}
+
+.header__logo {
+  width: var(--fent-options-logo-size);
+  height: var(--fent-options-logo-size);
+}
+
+.header__title {
+  margin: 0;
+  font-size: var(--fent-options-title-font-size);
+  font-weight: var(--fent-options-title-font-weight);
+  line-height: var(--fent-options-title-line-height);
+}
+
+.header__tagline {
+  margin: 0;
+  color: var(--fent-options-muted-text-color);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fent-options-section-gap);
+  padding: var(--fent-options-card-padding);
+  border: var(--fent-options-border-width) solid var(--fent-options-border-color);
+  border-radius: var(--fent-options-card-border-radius);
+  background-color: var(--fent-options-surface-color);
+  box-shadow: 0 var(--fent-options-card-shadow-offset) var(--fent-options-card-shadow-blur)
+    var(--fent-options-shadow-color);
+}
+
+.card__heading {
+  margin: 0;
+  font-size: var(--fent-options-heading-font-size);
+  font-weight: var(--fent-options-heading-font-weight);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fent-options-field-gap);
+}
+
+.field__label {
+  font-weight: var(--fent-options-label-font-weight);
+}
+
+.field__optional {
+  color: var(--fent-options-muted-text-color);
+  font-weight: var(--fent-options-optional-font-weight);
+}
+
+.field__control {
+  width: 100%;
+  height: var(--fent-options-input-height);
+  padding: 0 var(--fent-options-input-padding-inline);
+  border: var(--fent-options-border-width) solid var(--fent-options-border-color);
+  border-radius: var(--fent-options-input-border-radius);
+  background-color: var(--fent-options-input-background-color);
+  color: inherit;
+  font: inherit;
+  transition:
+    border-color var(--fent-options-transition-duration),
+    box-shadow var(--fent-options-transition-duration);
+}
+
+.field__control:focus-visible {
+  outline: none;
+  border-color: var(--fent-options-accent-color);
+  box-shadow: 0 0 0 var(--fent-options-focus-ring-width) var(--fent-options-focus-ring-color);
+}
+
+.field__hint {
+  margin: 0;
+  color: var(--fent-options-muted-text-color);
+  font-size: var(--fent-options-hint-font-size);
+}
+
+.status {
+  min-height: calc(var(--fent-options-hint-font-size) * var(--fent-options-line-height));
+  margin: 0;
+  color: var(--fent-options-success-color);
+  font-size: var(--fent-options-hint-font-size);
+  opacity: 0;
+}
+
+.status--saved {
+  animation: fent-status-saved var(--fent-options-status-visible-duration);
+}
+
+.status--error {
+  color: var(--fent-options-error-color);
+  opacity: 1;
+}
+
+@keyframes fent-status-saved {
+  10%,
+  80% {
+    opacity: 1;
+  }
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fent-options-field-gap);
+  margin: 0;
+  padding-inline-start: var(--fent-options-list-indent);
+}

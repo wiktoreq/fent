@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fent options</title>
+    <link rel="stylesheet" href="../../design/colors.css" />
+    <link rel="stylesheet" href="../../design/fonts.css" />
+    <link rel="stylesheet" href="../../design/sizes.css" />
+    <link rel="stylesheet" href="../../design/motion.css" />
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="header">
+        <img class="header__logo" src="../../icons/icon-128.png" alt="" />
+        <div>
+          <h1 class="header__title">Fent</h1>
+          <p class="header__tagline">Learn a language from YouTube subtitles, one click at a time.</p>
+        </div>
+      </header>
+
+      <section class="card">
+        <h2 class="card__heading">Translation</h2>
+
+        <div class="field">
+          <label class="field__label" for="target-language">Translate words into</label>
+          <select class="field__control" id="target-language"></select>
+          <p class="field__hint">
+            The language of the subtitles is recognised automatically, so this is the only language you need to choose.
+          </p>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="api-key">Google Cloud Translation API key <span class="field__optional">(optional)</span></label>
+          <input
+            class="field__control"
+            id="api-key"
+            type="password"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Leave empty to translate without a key"
+          />
+          <p class="field__hint">
+            Fent works without a key. If Google starts refusing translations because of too many requests, paste a
+            <a href="https://cloud.google.com/translate/docs/setup" target="_blank" rel="noreferrer">Cloud Translation API key</a>
+            here to use your own quota. The key is stored on this computer only.
+          </p>
+        </div>
+
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="card">
+        <h2 class="card__heading">How to use</h2>
+        <ol class="steps">
+          <li>Open a YouTube video and turn on subtitles with the <strong>CC</strong> button. Any track works, including auto-generated and auto-translated ones.</li>
+          <li>Click a word in the subtitles to translate it. Click it again to bring the original back.</li>
+          <li>Drag across several words of a line to translate them together as a phrase.</li>
+        </ol>
+      </section>
+    </main>
+
+    <script src="../shared/languages.js"></script>
+    <script src="../shared/settings.js"></script>
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

@@ -1,2 +1,100 @@
-# fent
-Browser extension helping learn languages from youtube videos
+# Fent
+
+A browser extension for learning languages (French, for a start) from YouTube videos.
+
+Fent shows YouTube's subtitles as clickable text. Click a word to see it translated in place, click it again to bring the original back.
+
+## What it does
+
+- Works with whatever subtitles YouTube is showing: uploaded tracks, auto-generated ones and auto-translated ones.
+- **Click a word** to translate it. **Click it again** to get the original back.
+- **Drag across several words** of a line to translate them together as a phrase. Click the phrase to get the original back.
+- The language of the subtitles is recognised automatically; you only choose the language to translate **into**.
+- Translations come from Google Translate.
+
+## Install
+
+Fent is a Chrome extension (Manifest V3) for Chrome, Edge, Brave and other Chromium browsers, version 105 or newer. There is nothing to build.
+
+1. Download or clone this repository.
+2. Open `chrome://extensions`.
+3. Turn on **Developer mode**.
+4. Click **Load unpacked** and choose the repository folder (the one containing `manifest.json`).
+5. Reload any YouTube tabs that were already open.
+
+## Use
+
+1. Open a video on `youtube.com` and turn subtitles on with the **CC** button. If the video has no French track, pick one in the player's settings: **Subtitles/CC → Auto-translate → French**.
+2. Click a word in the subtitles, or drag across several words.
+3. Click the translation to see the original again.
+
+Pausing the video (space bar) makes words easier to click. Clicking the subtitles never pauses or resumes the video.
+
+A word that could not be translated flashes red; hover it to read why.
+
+## Options
+
+Click the Fent toolbar icon, or open the extension's **Options** from `chrome://extensions`.
+
+| Option | Meaning |
+| --- | --- |
+| Translate words into | The language translations are shown in. Defaults to your browser's language. Changes apply immediately, without reloading YouTube. |
+| Google Cloud Translation API key | Optional. Without a key Fent uses Google Translate's public web endpoint, which needs no setup but may refuse requests if you make very many. With a [Cloud Translation API key](https://cloud.google.com/translate/docs/setup) Fent uses the official Cloud Translation API and your own quota. The key is stored on your computer only. |
+
+## Changing the look
+
+Every design value lives in the `design/` folder as a CSS custom property. Edit a value, then press the reload button of the extension on `chrome://extensions` and reload the YouTube tab.
+
+| File | Contains |
+| --- | --- |
+| `design/colors.css` | Subtitle text and background colours, hover, translated-word and error colours, options page palette (light and dark) |
+| `design/fonts.css` | Font families, weights, line heights, subtitle font size and its limits |
+| `design/sizes.css` | Subtitle width and position, spacing, corner radii, underline shape, options page dimensions |
+| `design/motion.css` | Transition and animation durations and easings |
+
+For example, to make translated words green and the subtitles larger:
+
+```css
+/* design/colors.css */
+--fent-word-translated-text-color: #7dff9b;
+
+/* design/fonts.css */
+--fent-subtitle-font-size-fluid: 5cqh; /* 5% of the player height */
+--fent-subtitle-font-size-max: 64px;
+```
+
+The files `src/content/overlay.css` and `src/options/options.css` only describe structure and refer to these values, so they normally need no changes.
+
+## How it works
+
+- A content script watches the captions YouTube renders inside the player and mirrors them into Fent's own subtitle box, hiding YouTube's. Reading the rendered captions means every kind of track works and stays in sync with playback, with no subtitle downloads.
+- The subtitle language is taken from the caption track YouTube reports. If YouTube does not report one, the language is detected from the last few subtitle lines; as a last resort Google Translate detects it.
+- Translation requests are made by the background service worker and cached per page.
+
+Fent is written in plain JavaScript and CSS without a build step or dependencies: browsers run extension scripts natively, the work is a few DOM updates per caption change, and the time to a translation is the network request to Google.
+
+```
+manifest.json
+design/            design values (colours, fonts, sizes, motion)
+icons/
+src/
+  background/      service worker, Google Translate requests
+  content/         caption reading, subtitle overlay, language detection
+  options/         options page
+  shared/          language list, settings storage
+tests/             unit tests
+```
+
+## Development
+
+```
+npm test
+```
+
+runs the unit tests with Node's built-in test runner (Node 22 or newer; nothing to install).
+
+## Limitations
+
+- Chromium browsers only.
+- Works in the main player on `www.youtube.com`; not in Shorts, embedded players on other sites or YouTube Music.
+- A phrase selected by dragging must be within one subtitle line.

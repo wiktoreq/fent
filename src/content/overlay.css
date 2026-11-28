@@ -73,6 +73,11 @@
   background-color: var(--fent-subtitle-background-color);
 }
 
+/* A line YouTube no longer displays, kept on screen above the current ones. */
+.fent-line--earlier {
+  color: var(--fent-subtitle-earlier-text-color);
+}
+
 /* A line whose words all went into a translation that is shown on the lines around it. */
 .fent-line:empty {
   display: none;

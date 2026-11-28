@@ -21,13 +21,23 @@
       </header>
 
       <section class="card">
-        <h2 class="card__heading">Translation</h2>
+        <h2 class="card__heading">Settings</h2>
 
         <div class="field">
           <label class="field__label" for="target-language">Translate words into</label>
           <select class="field__control" id="target-language"></select>
           <p class="field__hint">
             The language of the subtitles is recognised automatically, so this is the only language you need to choose.
+          </p>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="subtitle-words">Subtitle words shown at once</label>
+          <select class="field__control" id="subtitle-words"></select>
+          <p class="field__hint">
+            YouTube often splits a sentence over several captions. With a number of words chosen here, the lines that
+            came before stay on screen above the current ones until that many words are shown, so the sentence can be
+            read in one piece. The earlier lines can be clicked, translated and copied like the current ones.
           </p>
         </div>
 
@@ -59,6 +69,7 @@
           <li>Drag from one word to another, on the same line or not, to translate everything between them together as a phrase.</li>
           <li>Click a word right next to a translation to translate them again together.</li>
           <li>Press <strong>Ctrl+C</strong> (<strong>Cmd+C</strong> on a Mac) to copy the original words of your translation, as long as the translated words follow one another.</li>
+          <li>When a sentence is split over several captions, choose a number for <strong>Subtitle words shown at once</strong>, above or in the popup of the toolbar icon, to keep the earlier lines on screen.</li>
         </ol>
       </section>
     </main>

@@ -4,12 +4,20 @@
   const PLAYER_ID = 'movie_player';
   const CAPTION_CONTAINER = '.ytp-caption-window-container';
   const CONTROL_BAR = '.ytp-chrome-bottom';
+  /** Events of the video after which the captions no longer follow the ones before: a seek, another video. */
+  const VIDEO_JUMPS = ['seeking', 'emptied'];
 
   const translations = new Fent.TranslationClient();
   let settings = Fent.settings.load();
-  Fent.settings.onChange((changed) => {
-    settings = Promise.resolve(changed);
-  });
+  /** How many words of subtitles to show at once. Until the settings are loaded it is 0: what YouTube shows. */
+  let subtitleWords = 0;
+  const useSettings = (loaded) => {
+    settings = Promise.resolve(loaded);
+    subtitleWords = loaded.subtitleWords;
+    session?.sync();
+  };
+  settings.then(useSettings);
+  Fent.settings.onChange(useSettings);
 
   /** Mirrors the captions of one YouTube player into a Fent overlay inside that player. */
   class PlayerSession {
@@ -17,6 +25,7 @@
       this.player = player;
       this.controlBar = null;
       this.reader = new Fent.CaptionReader();
+      this.history = new Fent.CaptionHistory();
       this.detector = new Fent.LanguageDetector();
       this.overlay = new Fent.Overlay({ translate: (text) => this.translate(text) });
 
@@ -28,12 +37,17 @@
       this.resizeObserver = new ResizeObserver(() => this.measureControlBar());
       this.resizeObserver.observe(player);
 
+      this.onVideoJump = this.onVideoJump.bind(this);
+      // Media events do not bubble; capturing hears them from whichever video element the player uses.
+      for (const type of VIDEO_JUMPS) player.addEventListener(type, this.onVideoJump, true);
+
       this.sync();
     }
 
     destroy() {
       this.captionObserver.disconnect();
       this.resizeObserver.disconnect();
+      for (const type of VIDEO_JUMPS) this.player.removeEventListener(type, this.onVideoJump, true);
       this.overlay.destroy();
     }
 
@@ -50,7 +64,14 @@
       const container = this.player.querySelector(CAPTION_CONTAINER);
       const { lines, language } = container ? this.reader.read(container) : { lines: [], language: null };
       this.detector.observe(language, lines);
-      this.overlay.setLines(lines);
+      this.history.update(lines, language);
+      const earlier = this.history.linesBefore(subtitleWords);
+      this.overlay.setLines([...earlier, ...lines], earlier.length);
+    }
+
+    onVideoJump() {
+      this.history.forget();
+      this.sync();
     }
 
     /** Tells the stylesheet how tall YouTube's control bar is, so the subtitles sit just above it. */

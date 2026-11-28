@@ -6,7 +6,7 @@ import '../src/shared/languages.js';
 import '../src/shared/settings.js';
 import { connectSettingsForm } from '../src/shared/settings-form.js';
 
-const { TARGET_LANGUAGES } = globalThis.Fent;
+const { TARGET_LANGUAGES, SUBTITLE_WORD_CHOICES } = globalThis.Fent;
 
 globalThis.Option = class {
   constructor(text, value) {
@@ -16,8 +16,17 @@ globalThis.Option = class {
 
 /** Stands in for a `<select>` or an `<input>`. */
 class FakeControl extends EventTarget {
-  value = '';
+  #value = '';
   options = [];
+
+  get value() {
+    return this.#value;
+  }
+
+  /** A control holds text, whatever it is given. */
+  set value(value) {
+    this.#value = String(value);
+  }
 
   append(...options) {
     this.options.push(...options);
@@ -121,4 +130,39 @@ test('a change made elsewhere keeps what is being typed into another control', a
 
   assert.equal(options.targetLanguage.value, 'de');
   assert.equal(options.apiKey.value, 'half-typed');
+});
+
+test('shows the stored number of subtitle words and offers every choice', async () => {
+  fakeBrowser({ subtitleWords: 30 });
+  const { subtitleWords } = await connectPage('subtitleWords');
+
+  assert.equal(subtitleWords.value, '30');
+  assert.deepEqual(
+    subtitleWords.options.map(({ value, text }) => [value, text]),
+    SUBTITLE_WORD_CHOICES,
+  );
+});
+
+test('subtitles are shown as YouTube shows them until a number of words is chosen', async () => {
+  for (const stored of [{}, { subtitleWords: 7 }, { subtitleWords: '30' }]) {
+    fakeBrowser(stored);
+    const { subtitleWords } = await connectPage('subtitleWords');
+    assert.equal(subtitleWords.value, '0');
+  }
+});
+
+test('the number of subtitle words is saved as a number and shows on the other page', async () => {
+  const stored = fakeBrowser();
+  const popup = await connectPage('targetLanguage', 'subtitleWords');
+  const options = await connectPage('targetLanguage', 'subtitleWords', 'apiKey');
+
+  popup.subtitleWords.change('40');
+  await nextTick();
+  assert.deepEqual(stored, { subtitleWords: 40 });
+  assert.equal(options.subtitleWords.value, '40');
+
+  options.subtitleWords.change('0');
+  await nextTick();
+  assert.deepEqual(stored, { subtitleWords: 0 });
+  assert.equal(popup.subtitleWords.value, '0');
 });

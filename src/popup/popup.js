@@ -7,6 +7,9 @@ document.getElementById('open-options').addEventListener('click', (event) => {
 });
 
 await connectSettingsForm(
-  { targetLanguage: document.getElementById('target-language') },
+  {
+    targetLanguage: document.getElementById('target-language'),
+    subtitleWords: document.getElementById('subtitle-words'),
+  },
   document.getElementById('status'),
 );

@@ -1,6 +1,7 @@
 (() => {
   const Fent = (globalThis.Fent ??= {});
 
+  const EARLIER_LINE_CLASS = 'fent-line--earlier';
   const WORD_CLASS = 'fent-word';
   const HOVER_CLASS = 'fent-word--hover';
   const SELECTING_CLASS = 'fent-word--selecting';
@@ -32,6 +33,8 @@
     constructor({ translate }) {
       this.translate = translate;
       this.subtitles = new Fent.Subtitles();
+      /** How many of the lines, from the top, are earlier ones that YouTube no longer displays. */
+      this.earlierCount = 0;
       /** Line → the element showing it. */
       this.lineElements = new Map();
       /** Token or span → the node showing it. */
@@ -63,12 +66,20 @@
       this.root.remove();
     }
 
-    /** Shows `texts` as the current subtitle lines, top to bottom. */
-    setLines(texts) {
+    /**
+     * Shows `texts` as the subtitle lines, top to bottom. The first
+     * `earlierCount` of them are earlier lines, kept on screen above the
+     * ones YouTube displays now.
+     */
+    setLines(texts, earlierCount = 0) {
       const previous = this.subtitles.lines;
-      const unchanged = texts.length === previous.length && texts.every((text, i) => text === previous[i].text);
+      const unchanged =
+        earlierCount === this.earlierCount &&
+        texts.length === previous.length &&
+        texts.every((text, i) => text === previous[i].text);
       if (unchanged) return;
 
+      this.earlierCount = earlierCount;
       this.subtitles.setLines(texts);
       const { lines } = this.subtitles;
       for (const line of previous) {
@@ -83,17 +94,18 @@
     }
 
     renderLines() {
-      for (const line of this.subtitles.lines) this.renderLine(line);
+      this.subtitles.lines.forEach((line, i) => this.renderLine(line, i < this.earlierCount));
       this.paintSelection();
     }
 
-    renderLine(line) {
+    renderLine(line, isEarlier) {
       let element = this.lineElements.get(line);
       if (!element) {
         element = createElement('div', 'fent-line');
         element.dir = 'auto';
         this.lineElements.set(line, element);
       }
+      element.classList.toggle(EARLIER_LINE_CLASS, isEarlier);
       const nodes = line.parts().map((part) => (part.span ? this.spanNode(part.span) : this.tokenNode(line, part.index)));
       element.replaceChildren(...nodes.filter(Boolean));
     }
